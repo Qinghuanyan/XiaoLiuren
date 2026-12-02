@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -30,6 +32,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,8 +59,8 @@ class MainActivity : ComponentActivity() {
 }
 
 enum class InputMode(val label: String) {
-    LUNAR("农历日月时"),
-    NUMBERS("报三个数"),
+    LUNAR("农历"),
+    NUMBERS("报数"),
     NOW("此刻"),
 }
 
@@ -69,6 +73,7 @@ fun DivinationScreen() {
     var n1 by remember { mutableStateOf("3") }
     var n2 by remember { mutableStateOf("5") }
     var n3 by remember { mutableStateOf("7") }
+    val focusManager = LocalFocusManager.current
     var result by remember { mutableStateOf<Divination?>(null) }
     var note by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
@@ -77,6 +82,7 @@ fun DivinationScreen() {
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
+            .imePadding()
             .padding(horizontal = 20.dp, vertical = 28.dp),
     ) {
         Text("九宫小六壬", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
@@ -146,6 +152,7 @@ fun DivinationScreen() {
 
         Button(
             onClick = {
+                focusManager.clearFocus()
                 error = ""
                 when (mode) {
                     InputMode.LUNAR -> {
@@ -214,7 +221,7 @@ private fun StepperRow(label: String, value: String, onMinus: () -> Unit, onPlus
     ) {
         Text(label, fontSize = 15.sp, modifier = Modifier.weight(1f))
         OutlinedButton(onClick = onMinus) { Text("−") }
-        Text(value, fontSize = 15.sp, modifier = Modifier.padding(horizontal = 14.dp))
+        Text(value, fontSize = 15.sp, textAlign = TextAlign.Center, modifier = Modifier.width(168.dp))
         OutlinedButton(onClick = onPlus) { Text("+") }
     }
 }
