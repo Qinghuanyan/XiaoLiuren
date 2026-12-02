@@ -113,9 +113,9 @@ fun DivinationScreen() {
 
             InputMode.NUMBERS -> {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    NumberField("数一", n1) { n1 = it }
-                    NumberField("数二", n2) { n2 = it }
-                    NumberField("数三", n3) { n3 = it }
+                    NumberField("数一", n1, Modifier.weight(1f)) { n1 = it }
+                    NumberField("数二", n2, Modifier.weight(1f)) { n2 = it }
+                    NumberField("数三", n3, Modifier.weight(1f)) { n3 = it }
                 }
                 Spacer(Modifier.height(6.dp))
                 Text("三个 1–99 的正整数，0 不出数（0 视作无物）。", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -195,7 +195,7 @@ fun DivinationScreen() {
             PalaceCard("时宫", r.hourPalace)
             Spacer(Modifier.height(14.dp))
             Text(
-                "推演：" + XiaoLiuRen.path(0, 1).size.let { "" } + chain(r),
+                "推演：" + chain(r),
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -220,13 +220,13 @@ private fun StepperRow(label: String, value: String, onMinus: () -> Unit, onPlus
 }
 
 @Composable
-private fun NumberField(label: String, value: String, onChange: (String) -> Unit) {
+private fun NumberField(label: String, value: String, modifier: Modifier = Modifier, onChange: (String) -> Unit) {
     OutlinedTextField(
         value = value,
         onValueChange = { input -> if (input.length <= 2 && input.all { it.isDigit() }) onChange(input) },
         label = { Text(label) },
         singleLine = true,
-        modifier = Modifier.weight(1f),
+        modifier = modifier,
     )
 }
 

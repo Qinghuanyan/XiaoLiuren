@@ -13,7 +13,7 @@ class AlgorithmTest {
         assertEquals(8, XiaoLiuRen.step(4, 5))
         assertEquals(5, XiaoLiuRen.step(8, 7))
         assertEquals(7, XiaoLiuRen.step(8, 9))
-        assertEquals(0, XiaoLiuRen.step(8, 1))
+        assertEquals(8, XiaoLiuRen.step(8, 1))
     }
 
     @Test

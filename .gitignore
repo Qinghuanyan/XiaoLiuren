@@ -2,6 +2,7 @@
 build/
 local.properties
 .tools/
+.artifacts/
 .idea/
 *.iml
 *.apk
