@@ -30,12 +30,16 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
   - `XiaoLiuRen.kt` 三数起课：`step(start, count) = (start + count - 1) % 9`，月→日→时递推
   - `Shichen.kt` 十二时辰（子=1 … 亥=12）
   - `LunarTime.kt` 公历→农历 + 子时换日（`ZI_CHU` / `YE_ZI` 两种流派）
-- `app/src/main/java/com/xiaoliuren/app/ui/Theme.kt` — 墨黑 + 鎏金配色
+- `core/Reading.kt` — 断语引擎：五行生克 + 三宫定位 + 总评/应期/建议 + 事类断语（自撰口径）
+- `core/Topic.kt` — 问事类别（综合/财运/感情/事业/健康/出行/失物）
+- `ui/Theme.kt` + `ui/Tokens.kt` — 墨黑 + 鎏金配色与设计令牌
+- `ui/ShareCard.kt` — 1080×1520 竖版分享长图（离屏渲染 + FileProvider）
+- `ui/PalmDiagram.kt` / `ui/MiniPalm.kt` — 掌诀九宫图与历史缩略图
 - `app/src/main/java/com/xiaoliuren/app/MainActivity.kt` — 起课页（农历/报数/此刻三入口 + 三宫结果）
 - `app/src/test/java/...` — JVM 单测（算法向量、时辰映射、换日边界）
 
 ## 已知问题 / 待办
-- 掌诀动画（逐位掐指）未实现，当前仅文字链路展示；
+- 掐指动画已实现（52ms/格），但无"落定"高亮收束动画；
 - 历史记录、分享卡、断语体系（三宫联断/应期）未做；
 - `小吉` 五行按用户指定改为「水」，方位随之为「北」（原表为木/东南），**待最终确认**；
 - 闰月起课规则（按本月/按下月）尚未定案。

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,6 +58,8 @@ fun HistoryScreen(records: List<Record>, onClear: () -> Unit, modifier: Modifier
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            MiniPalm(r.monthIndex, r.dayIndex, r.hourIndex)
+                            Spacer(Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     "${Palaces.of(r.monthIndex).name} · ${Palaces.of(r.dayIndex).name} · ${Palaces.of(r.hourIndex).name}",
@@ -64,7 +67,7 @@ fun HistoryScreen(records: List<Record>, onClear: () -> Unit, modifier: Modifier
                                     fontWeight = FontWeight.Medium,
                                     color = MaterialTheme.colorScheme.primary,
                                 )
-                                Text(r.note, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(r.note + "  ·  " + r.topic, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(r.mode, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)

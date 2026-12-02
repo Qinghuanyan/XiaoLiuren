@@ -29,6 +29,7 @@ object Prefs {
                     monthIndex = o.optInt("m"),
                     dayIndex = o.optInt("d"),
                     hourIndex = o.optInt("h"),
+                    topic = o.optString("topic", "综合"),
                 )
             }
         }.getOrDefault(emptyList())
@@ -48,7 +49,8 @@ object Prefs {
                     .put("note", r.note)
                     .put("m", r.monthIndex)
                     .put("d", r.dayIndex)
-                    .put("h", r.hourIndex),
+                    .put("h", r.hourIndex)
+                    .put("topic", r.topic),
             )
         }
         sp(context).edit().putString(KEY_HISTORY, arr.toString()).apply()

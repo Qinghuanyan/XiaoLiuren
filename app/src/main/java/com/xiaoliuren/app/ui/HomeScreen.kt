@@ -18,7 +18,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -47,6 +49,8 @@ import com.xiaoliuren.app.core.Divination
 import com.xiaoliuren.app.core.LunarTime
 import com.xiaoliuren.app.core.Omen
 import com.xiaoliuren.app.core.Palace
+import com.xiaoliuren.app.core.Reader
+import com.xiaoliuren.app.core.Topic
 import com.xiaoliuren.app.core.Shichen
 import com.xiaoliuren.app.core.XiaoLiuRen
 import com.xiaoliuren.app.core.ZishiPolicy
@@ -78,6 +82,7 @@ fun HomeScreen(
     val scroll = rememberScrollState()
 
     var mode by remember { mutableStateOf(InputMode.LUNAR) }
+    var topic by remember { mutableStateOf(Topic.GENERAL) }
     var month by remember { mutableIntStateOf(5) }
     var day by remember { mutableIntStateOf(5) }
     var shichenNumber by remember { mutableIntStateOf(7) }
@@ -137,7 +142,22 @@ fun HomeScreen(
             }
         }
 
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(12.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Topic.entries.forEach { t ->
+                FilterChip(
+                    selected = t == topic,
+                    onClick = { topic = t },
+                    label = { Text(t.label, fontSize = 12.sp) },
+                )
+            }
+        }
+
+        Spacer(Modifier.height(10.dp))
 
         when (mode) {
             InputMode.LUNAR -> {
@@ -225,6 +245,7 @@ fun HomeScreen(
                             monthIndex = r.monthIndex,
                             dayIndex = r.dayIndex,
                             hourIndex = r.hourIndex,
+                            topic = topic.label,
                         ),
                     )
                 }
@@ -278,6 +299,21 @@ fun HomeScreen(
                     Spacer(Modifier.height(10.dp))
                     ResultRow("时", r.hourPalace)
                     Spacer(Modifier.height(12.dp))
+                    HorizontalDivider(color = Tokens.GoldSoft.copy(alpha = 0.3f))
+                    Spacer(Modifier.height(12.dp))
+                    val reading = Reader.read(r, topic)
+                    Text("断语 · 自撰口径", fontSize = 11.sp, color = Tokens.Muted)
+                    Spacer(Modifier.height(4.dp))
+                    Text(reading.summary, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Tokens.Gold)
+                    Text(reading.summaryNote, fontSize = 13.sp, color = Tokens.RiceMuted)
+                    Spacer(Modifier.height(8.dp))
+                    Text(reading.flow, fontSize = 11.sp, color = Tokens.Muted, lineHeight = 17.sp)
+                    Spacer(Modifier.height(6.dp))
+                    Text("应期：" + reading.timing, fontSize = 11.sp, color = Tokens.Muted)
+                    Text("建议：" + reading.advice, fontSize = 12.sp, color = Tokens.Rice)
+                    Spacer(Modifier.height(4.dp))
+                    Text(reading.topicLine, fontSize = 12.sp, color = Tokens.RiceMuted)
+                    Spacer(Modifier.height(10.dp))
                     HorizontalDivider(color = Tokens.GoldSoft.copy(alpha = 0.3f))
                     Spacer(Modifier.height(10.dp))
                     Text(

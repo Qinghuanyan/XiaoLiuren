@@ -9,4 +9,5 @@ data class Record(
     val monthIndex: Int,
     val dayIndex: Int,
     val hourIndex: Int,
+    val topic: String = "综合",
 )

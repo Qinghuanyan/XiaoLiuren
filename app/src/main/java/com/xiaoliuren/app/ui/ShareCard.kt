@@ -13,6 +13,7 @@ import com.xiaoliuren.app.core.Divination
 import com.xiaoliuren.app.core.Omen
 import com.xiaoliuren.app.core.Palace
 import com.xiaoliuren.app.core.Palaces
+import com.xiaoliuren.app.core.Reader
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
@@ -23,7 +24,7 @@ import java.util.Locale
 object ShareCard {
 
     private const val W = 1080
-    private const val H = 1440
+    private const val H = 1520
     private const val PAD = 72f
 
     private const val INK = 0xFF0E0B08.toInt()
@@ -134,6 +135,10 @@ object ShareCard {
             c.drawText(p.brief, PAD + 24f, y + 42f, paint(26f, MUTED))
             y += 108f
         }
+
+        val reading = Reader.read(r)
+        c.drawText("断语 · " + reading.summary, PAD, y + 6f, paint(34f, GOLD, bold = true))
+        c.drawText(reading.timing, PAD, y + 44f, paint(22f, MUTED))
 
         val footer = paint(22f, GOLD_SOFT)
         val stamp = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.CHINA).format(Date())
