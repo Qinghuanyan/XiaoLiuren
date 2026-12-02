@@ -4,17 +4,14 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -33,6 +31,7 @@ import com.xiaoliuren.app.data.Record
 import com.xiaoliuren.app.ui.HistoryScreen
 import com.xiaoliuren.app.ui.HomeScreen
 import com.xiaoliuren.app.ui.SettingsScreen
+import com.xiaoliuren.app.ui.Tokens
 import com.xiaoliuren.app.ui.XiaoLiuRenTheme
 
 class MainActivity : ComponentActivity() {
@@ -58,25 +57,27 @@ private fun AppRoot() {
     var history by remember { mutableStateOf(Prefs.history(context)) }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
-            Text("九宫小六壬", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-            Text(
-                "掌诀九宫 · 月日时三数起课",
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(14.dp))
-            Row(modifier = Modifier.fillMaxWidth()) {
-                TABS.forEachIndexed { index, label ->
-                    val m = Modifier.weight(1f).padding(end = 8.dp)
-                    if (index == tab) {
-                        Button(onClick = { tab = index }, modifier = m) { Text(label) }
-                    } else {
-                        OutlinedButton(onClick = { tab = index }, modifier = m) { Text(label) }
-                    }
-                }
+        Column(modifier = Modifier.padding(horizontal = 20.dp).padding(top = 18.dp)) {
+            Text("九宫小六壬", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Tokens.Gold)
+            Text("掌诀九宫 · 月日时三数起课", fontSize = 11.sp, color = Tokens.Muted)
+            Spacer(Modifier.height(10.dp))
+        }
+        TabRow(
+            selectedTabIndex = tab,
+            containerColor = Color.Transparent,
+            contentColor = Tokens.Gold,
+        ) {
+            TABS.forEachIndexed { index, label ->
+                Tab(
+                    selected = index == tab,
+                    onClick = { tab = index },
+                    text = { Text(label, fontSize = 14.sp) },
+                    selectedContentColor = Tokens.Gold,
+                    unselectedContentColor = Tokens.Muted,
+                )
             }
         }
+        Spacer(Modifier.height(14.dp))
 
         when (tab) {
             0 -> HomeScreen(

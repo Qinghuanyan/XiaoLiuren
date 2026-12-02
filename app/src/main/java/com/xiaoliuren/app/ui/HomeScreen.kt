@@ -1,7 +1,9 @@
 package com.xiaoliuren.app.ui
 
 import android.content.Intent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,12 +19,18 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -37,11 +46,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xiaoliuren.app.core.Divination
 import com.xiaoliuren.app.core.LunarTime
+import com.xiaoliuren.app.core.Omen
 import com.xiaoliuren.app.core.Palace
 import com.xiaoliuren.app.core.Shichen
 import com.xiaoliuren.app.core.XiaoLiuRen
 import com.xiaoliuren.app.core.ZishiPolicy
 import com.xiaoliuren.app.data.Record
+import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 
 enum class InputMode(val label: String) {
@@ -50,6 +61,13 @@ enum class InputMode(val label: String) {
     NOW("此刻"),
 }
 
+private fun Omen.color() = when (this) {
+    Omen.AUSPICIOUS -> Tokens.Auspicious
+    Omen.INAUSPICIOUS -> Tokens.Inauspicious
+    Omen.MIXED -> Tokens.Mixed
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     zishi: ZishiPolicy,
@@ -58,6 +76,7 @@ fun HomeScreen(
 ) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
+    val scroll = rememberScrollState()
 
     var mode by remember { mutableStateOf(InputMode.LUNAR) }
     var month by remember { mutableIntStateOf(5) }
@@ -70,20 +89,52 @@ fun HomeScreen(
     var note by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
 
+    var counts by remember { mutableStateOf<List<Int>>(emptyList()) }
+    var revealed by remember { mutableStateOf<Map<Int, String>>(emptyMap()) }
+    var cursor by remember { mutableStateOf<Int?>(null) }
+    var animKey by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(animKey) {
+        if (animKey == 0 || counts.size != 3) return@LaunchedEffect
+        revealed = emptyMap()
+        val roles = listOf("月", "日", "时")
+        var start = 0
+        counts.forEachIndexed { step, count ->
+            XiaoLiuRen.path(start, count).forEach { idx ->
+                cursor = idx
+                delay(52L)
+            }
+            start = XiaoLiuRen.path(start, count).last()
+            revealed = revealed + (start to roles[step])
+            cursor = null
+            delay(140L)
+        }
+        scroll.animateScrollTo(scroll.maxValue)
+    }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .imePadding()
-            .padding(horizontal = 20.dp, vertical = 8.dp),
+            .padding(horizontal = 20.dp)
+            .padding(bottom = 28.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            InputMode.entries.forEach { m ->
-                if (m == mode) {
-                    Button(onClick = { mode = m; error = "" }, modifier = Modifier.weight(1f)) { Text(m.label) }
-                } else {
-                    OutlinedButton(onClick = { mode = m; error = "" }, modifier = Modifier.weight(1f)) { Text(m.label) }
-                }
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            InputMode.entries.forEachIndexed { index, m ->
+                SegmentedButton(
+                    selected = m == mode,
+                    onClick = { mode = m; error = "" },
+                    shape = SegmentedButtonDefaults.itemShape(index = index, count = InputMode.entries.size),
+                    colors = SegmentedButtonDefaults.colors(
+                        activeContainerColor = Tokens.Gold,
+                        activeContentColor = Tokens.Ink,
+                        activeBorderColor = Tokens.Gold,
+                        inactiveContainerColor = Tokens.InkSurface,
+                        inactiveContentColor = Tokens.Muted,
+                        inactiveBorderColor = Tokens.GoldSoft.copy(alpha = 0.5f),
+                    ),
+                ) { Text(m.label, fontSize = 13.sp) }
             }
         }
 
@@ -108,25 +159,21 @@ fun HomeScreen(
                     NumberField("数三", n3, Modifier.weight(1f)) { n3 = it }
                 }
                 Spacer(Modifier.height(6.dp))
-                Text("三个 1–99 的正整数，0 不出数。", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("三个 1–99 的正整数，0 不出数。", fontSize = 11.sp, color = Tokens.Muted)
             }
 
             InputMode.NOW -> {
                 val now = LocalDateTime.now()
                 Text(fmtNow(now), fontSize = 16.sp)
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    "取本机时间的农历月日与时支；按当前设置：" + zishi.label,
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Spacer(Modifier.height(4.dp))
+                Text("取本机时间的农历月日与时支 · " + zishi.label, fontSize = 11.sp, color = Tokens.Muted)
             }
         }
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(20.dp))
         if (error.isNotEmpty()) {
             Text(error, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(6.dp))
         }
 
         Button(
@@ -136,8 +183,11 @@ fun HomeScreen(
                 when (mode) {
                     InputMode.LUNAR -> {
                         val sc = Shichen.byNumber(shichenNumber)
-                        result = XiaoLiuRen.divineCalendar(month, day, sc)
+                        val r = XiaoLiuRen.divineCalendar(month, day, sc)
+                        result = r
+                        counts = listOf(month, day, sc.number)
                         note = "农历${month}月${day}日 · ${sc.label}"
+                        animKey++
                     }
 
                     InputMode.NUMBERS -> {
@@ -149,8 +199,10 @@ fun HomeScreen(
                         } else if (a !in 1..99 || b !in 1..99 || c !in 1..99) {
                             error = "三数必须都在 1–99 之间"
                         } else {
-                            note = "报数 $a · $b · $c"
                             result = XiaoLiuRen.divine(a, b, c)
+                            counts = listOf(a, b, c)
+                            note = "报数 $a · $b · $c"
+                            animKey++
                         }
                     }
 
@@ -158,8 +210,10 @@ fun HomeScreen(
                         val now = LocalDateTime.now()
                         val lunar = LunarTime.fromSolar(now.year, now.monthValue, now.dayOfMonth, now.hour, now.minute, zishi)
                         val sc = Shichen.fromHour(now.hour)
-                        note = "此刻 ${lunar.fullLabel} · ${sc.label}"
                         result = XiaoLiuRen.divineCalendar(lunar.month, lunar.day, sc)
+                        counts = listOf(lunar.month, lunar.day, sc.number)
+                        note = "此刻 ${lunar.fullLabel} · ${sc.label}"
+                        animKey++
                     }
                 }
                 result?.let { r ->
@@ -176,45 +230,102 @@ fun HomeScreen(
                     )
                 }
             },
-            modifier = Modifier.fillMaxWidth().height(54.dp),
+            modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(12.dp),
         ) {
-            Text("起 课", fontSize = 18.sp, fontWeight = FontWeight.Medium)
+            Text("起 课", fontSize = 17.sp, fontWeight = FontWeight.Medium)
+        }
+
+        if (result == null) {
+            Spacer(Modifier.height(28.dp))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Tokens.InkSurface, RoundedCornerShape(16.dp))
+                    .padding(horizontal = 18.dp, vertical = 22.dp),
+            ) {
+                Text("尚未起课", fontSize = 13.sp, color = Tokens.RiceMuted)
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "选好农历月日时，或报三个数，按「起课」；九宫会从大安起逐位掐算，落宫标月 / 日 / 时。",
+                    fontSize = 11.sp,
+                    color = Tokens.Muted,
+                )
+            }
         }
 
         result?.let { r ->
-            Spacer(Modifier.height(22.dp))
-            Text(note, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(10.dp))
-            PalmDiagram(monthIndex = r.monthIndex, dayIndex = r.dayIndex, hourIndex = r.hourIndex)
-            Spacer(Modifier.height(14.dp))
-            PalaceCard("月宫", r.monthPalace)
-            Spacer(Modifier.height(8.dp))
-            PalaceCard("日宫", r.dayPalace)
-            Spacer(Modifier.height(8.dp))
-            PalaceCard("时宫", r.hourPalace)
-            Spacer(Modifier.height(12.dp))
-            Text(
-                "推演：大安 → ${r.monthPalace.name}（月） → ${r.dayPalace.name}（日） → ${r.hourPalace.name}（时）",
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(6.dp))
-            TextButton(
-                onClick = {
-                    val text = buildString {
-                        appendLine("九宫小六壬 · $note")
-                        appendLine("月宫 ${r.monthPalace.name}（${r.monthPalace.element}·${r.monthPalace.direction}）${r.monthPalace.brief}")
-                        appendLine("日宫 ${r.dayPalace.name}（${r.dayPalace.element}·${r.dayPalace.direction}）${r.dayPalace.brief}")
-                        appendLine("时宫 ${r.hourPalace.name}（${r.hourPalace.element}·${r.hourPalace.direction}）${r.hourPalace.brief}")
+            Spacer(Modifier.height(20.dp))
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = Tokens.InkSurface),
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("本课", fontSize = 12.sp, color = Tokens.Muted, modifier = Modifier.weight(1f))
+                        Text(note, fontSize = 12.sp, color = Tokens.Muted)
                     }
-                    val intent = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, text)
-                    }
-                    context.startActivity(Intent.createChooser(intent, "分享起课结果"))
-                },
-            ) { Text("分享这一课") }
+                    Spacer(Modifier.height(12.dp))
+                    PalmDiagram(highlight = revealed.ifEmpty { mapOf(r.monthIndex to "月", r.dayIndex to "日", r.hourIndex to "时") }, cursorIndex = cursor)
+                    Spacer(Modifier.height(8.dp))
+                    Text("上＝指尖（远节）  下＝指根（近节）", fontSize = 10.sp, color = Tokens.Muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                    Spacer(Modifier.height(14.dp))
+                    HorizontalDivider(color = Tokens.GoldSoft.copy(alpha = 0.3f))
+                    Spacer(Modifier.height(12.dp))
+                    ResultRow("月", r.monthPalace)
+                    Spacer(Modifier.height(10.dp))
+                    ResultRow("日", r.dayPalace)
+                    Spacer(Modifier.height(10.dp))
+                    ResultRow("时", r.hourPalace)
+                    Spacer(Modifier.height(12.dp))
+                    HorizontalDivider(color = Tokens.GoldSoft.copy(alpha = 0.3f))
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        "推演 大安 → ${r.monthPalace.name} → ${r.dayPalace.name} → ${r.hourPalace.name}",
+                        fontSize = 11.sp,
+                        color = Tokens.Muted,
+                    )
+                    TextButton(onClick = {
+                        val text = buildString {
+                            appendLine("九宫小六壬 · $note")
+                            listOf("月" to r.monthPalace, "日" to r.dayPalace, "时" to r.hourPalace).forEach { (pos, p) ->
+                                appendLine("${pos}宫 ${p.name}（${p.element}·${p.direction}）${p.brief}")
+                            }
+                        }
+                        val intent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, text)
+                        }
+                        context.startActivity(Intent.createChooser(intent, "分享起课结果"))
+                    }) { Text("分享这一课", fontSize = 13.sp) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ResultRow(position: String, palace: Palace) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Box(
+            modifier = Modifier
+                .width(4.dp)
+                .height(46.dp)
+                .background(palace.omen.color(), RoundedCornerShape(2.dp)),
+        )
+        Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(position + "宫", fontSize = 11.sp, color = Tokens.Muted)
+                Spacer(Modifier.width(8.dp))
+                Text(palace.name, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = palace.omen.color())
+            }
+            Text(palace.brief, fontSize = 12.sp, color = Tokens.RiceMuted)
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            Text("${palace.element} · ${palace.direction}", fontSize = 11.sp, color = Tokens.Muted)
+            Text("${palace.finger}·${palace.segment}", fontSize = 11.sp, color = Tokens.Muted)
         }
     }
 }
@@ -226,13 +337,13 @@ private fun fmtNow(now: LocalDateTime): String =
 @Composable
 fun StepperRow(label: String, value: String, onMinus: () -> Unit, onPlus: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, fontSize = 15.sp, modifier = Modifier.weight(1f))
-        OutlinedButton(onClick = onMinus) { Text("−") }
-        Text(value, fontSize = 15.sp, textAlign = TextAlign.Center, modifier = Modifier.width(168.dp))
-        OutlinedButton(onClick = onPlus) { Text("+") }
+        Text(label, fontSize = 14.sp, modifier = Modifier.weight(1f), color = Tokens.RiceMuted)
+        OutlinedButton(onClick = onMinus, shape = RoundedCornerShape(10.dp)) { Text("−") }
+        Text(value, fontSize = 14.sp, textAlign = TextAlign.Center, modifier = Modifier.width(160.dp), color = Tokens.Rice)
+        OutlinedButton(onClick = onPlus, shape = RoundedCornerShape(10.dp)) { Text("+") }
     }
 }
 
@@ -241,29 +352,9 @@ private fun NumberField(label: String, value: String, modifier: Modifier = Modif
     OutlinedTextField(
         value = value,
         onValueChange = { input -> if (input.length <= 2 && input.all { it.isDigit() }) onChange(input) },
-        label = { Text(label) },
+        label = { Text(label, fontSize = 12.sp) },
         singleLine = true,
         modifier = modifier,
+        shape = RoundedCornerShape(10.dp),
     )
-}
-
-@Composable
-fun PalaceCard(position: String, palace: Palace) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-    ) {
-        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(position, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(palace.name, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                Text(palace.brief, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
-            }
-            Column(horizontalAlignment = Alignment.End) {
-                Text("${palace.finger}·${palace.segment}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("${palace.element} · ${palace.direction}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-    }
 }

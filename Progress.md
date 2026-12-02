@@ -1,6 +1,7 @@
 # 进度快照
 
 ## Current State
+2026-12-02（第二版）：界面按三设计技能（impeccable / ui-styling / design-taste-frontend）重构——TabRow 导航 + SegmentedButton 参数、单张「本课」结果卡、吉凶色标、掐指动画、空态卡；release 包已同步重打。
 2026-12-02：1.0.0 功能闭环——三入口起课、掌诀九宫图（三指三节高亮 + 月/日/时角标）、历史记录（本机 SharedPreferences，上限 200 条）、设置（子初/夜子时切换）、文字分享；release 自签 APK 已装真机验证（7.8 MB，签名 CN=XiaoLiuren）。12 项 JVM 单测全绿。仓库：https://github.com/Qinghuanyan/XiaoLiuren
 
 ## Recent Changes
