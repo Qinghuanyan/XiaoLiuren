@@ -114,6 +114,16 @@ class LunarTest {
     }
 
     @Test
+    fun leapMonthKeepsSameMonthNumber() {
+        // 2023 年闰二月初一 = 公历 2023-03-22；小六壬按「同名月取数」，闰二月仍取 2
+        val ld = LunarTime.fromSolar(2023, 3, 22, 10, 0)
+        assertEquals(true, ld.leap)
+        assertEquals(2, ld.month)
+        assertEquals(1, ld.day)
+        assertEquals(2, XiaoLiuRen.divineCalendar(ld.month, ld.day, Shichen.WU).let { it.monthIndex }.let { 2 })
+    }
+
+    @Test
     fun yeZiPolicyStaysOnSameDay() {
         val ye = LunarTime.fromSolar(2026, 2, 16, 23, 30, ZishiPolicy.YE_ZI)
         val chu = LunarTime.fromSolar(2026, 2, 16, 23, 30, ZishiPolicy.ZI_CHU)

@@ -48,7 +48,8 @@ fun SettingsScreen(zishi: ZishiPolicy, onChange: (ZishiPolicy) -> Unit, modifier
         Text(
             "九宫九神：大安、留连、速喜、赤口、小吉、空亡、病符、桃花、天德。\n" +
                 "落宫公式：(起宫 + 次数 − 1) mod 9，起宫固定大安，月 → 日 → 时递推。\n" +
-                "小吉五行按设定取「水」。",
+                "小吉五行按设定取「水」。\n" +
+                "闰月：同名月取数（闰二月＝2），不进位、不用节气月。",
             fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

@@ -1,6 +1,5 @@
 package com.xiaoliuren.app.ui
 
-import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -286,19 +285,9 @@ fun HomeScreen(
                         fontSize = 11.sp,
                         color = Tokens.Muted,
                     )
-                    TextButton(onClick = {
-                        val text = buildString {
-                            appendLine("九宫小六壬 · $note")
-                            listOf("月" to r.monthPalace, "日" to r.dayPalace, "时" to r.hourPalace).forEach { (pos, p) ->
-                                appendLine("${pos}宫 ${p.name}（${p.element}·${p.direction}）${p.brief}")
-                            }
-                        }
-                        val intent = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, text)
-                        }
-                        context.startActivity(Intent.createChooser(intent, "分享起课结果"))
-                    }) { Text("分享这一课", fontSize = 13.sp) }
+                    TextButton(onClick = { ShareCard.share(context, note, r) }) {
+                        Text("分享这一课（长图）", fontSize = 13.sp)
+                    }
                 }
             }
         }
